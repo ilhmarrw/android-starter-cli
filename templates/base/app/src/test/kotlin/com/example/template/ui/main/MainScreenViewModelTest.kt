@@ -51,7 +51,7 @@ class MainScreenViewModelTest {
   fun incrementsLaunchCountOnStart() = runTest {
     val viewModel = viewModel(flowOf(emptyList()))
 
-    viewModel.launchCount.first { it == 1 }
+    assertEquals(1, viewModel.launchCount.first { it > 0 })
   }
 // @end
 

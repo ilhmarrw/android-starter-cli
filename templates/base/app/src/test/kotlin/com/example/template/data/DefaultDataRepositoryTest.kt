@@ -8,6 +8,7 @@ import com.example.template.data.local.ItemEntity
 // @retrofit
 import com.example.template.data.remote.ItemApi
 import com.example.template.data.remote.ItemDto
+import java.io.IOException
 // @end
 // @room
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,9 +25,6 @@ import org.junit.Assert.assertTrue
 // @end
 // @end
 import org.junit.Test
-// @retrofit
-import java.io.IOException
-// @end
 
 class DefaultDataRepositoryTest {
   // @room
