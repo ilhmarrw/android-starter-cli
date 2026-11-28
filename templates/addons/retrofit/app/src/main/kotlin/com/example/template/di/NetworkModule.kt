@@ -16,6 +16,8 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 private const val BASE_URL = "https://jsonplaceholder.typicode.com/"
 
+private val json = Json { ignoreUnknownKeys = true }
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -34,7 +36,7 @@ object NetworkModule {
   fun provideRetrofit(client: OkHttpClient): Retrofit = Retrofit.Builder()
     .baseUrl(BASE_URL)
     .client(client)
-    .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
+    .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
     .build()
 
   @Provides

@@ -13,8 +13,7 @@ room = "2.8.5"
 # @retrofit
 retrofit = "3.0.0"
 okhttp = "5.5.1"
-# Must be built on a Kotlin the template compiles with: AGP's built-in Kotlin 2.2.10 reads metadata up to 2.3, so 1.12+ (Kotlin 2.4) fails in XML.
-kotlinxSerialization = "1.11.0"
+kotlinxSerialization = "1.13.0"
 # @end
 junit = "4.13.2"
 androidxCore = "1.19.1"
