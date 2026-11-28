@@ -138,10 +138,26 @@ for (const ui of ['compose', 'xml']) {
         const path = join(entry.parentPath, entry.name)
         assert.notEqual(entry.name, '.keep', path)
         if (/\.(kt|kts|xml|toml)$/.test(entry.name)) {
-          assert.doesNotMatch(readFileSync(path, 'utf8'), /^\s*(\/\/|#|<!--) @/m, `${flags} ${path}`)
+          assert.doesNotMatch(readFileSync(path, 'utf8'), /^\s*(\/\/|#|<!--)\s*@/m, `${flags} ${path}`)
         }
       }
     })
+  })
+}
+
+for (const ui of ['compose', 'xml']) {
+  test(`${ui}: --hilt wires the App class into the manifest`, (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'caa-'))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+    const manifest = (dir) => readFileSync(join(dir, 'app/src/main/AndroidManifest.xml'), 'utf8')
+
+    create(['DemoApp', `--${ui}`, '--dir', join(root, 'on'), '--hilt'])
+    create(['DemoApp', `--${ui}`, '--dir', join(root, 'off')])
+
+    assert.match(manifest(join(root, 'on')), /android:name="\.App"/)
+    assert.match(readFileSync(join(root, 'on', 'app/src/main/kotlin/com/example/demoapp/App.kt'), 'utf8'), /@HiltAndroidApp/)
+    assert.doesNotMatch(manifest(join(root, 'off')), /android:name="\.App"/)
+    assert.ok(!existsSync(join(root, 'off', 'app/src/main/kotlin/com/example/demoapp/App.kt')))
   })
 }
 

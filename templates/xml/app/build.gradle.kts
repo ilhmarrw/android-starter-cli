@@ -1,5 +1,9 @@
 plugins {
   alias(libs.plugins.android.application)
+  // @hilt
+  alias(libs.plugins.ksp)
+  alias(libs.plugins.hilt)
+  // @end
 }
 
 android {
@@ -45,6 +49,12 @@ dependencies {
   implementation(libs.androidx.lifecycle.viewmodel.ktx)
   implementation(libs.androidx.navigation.fragment)
   implementation(libs.material)
+  implementation(libs.kotlinx.coroutines.android)
+
+  // @hilt
+  implementation(libs.hilt.android)
+  ksp(libs.hilt.compiler)
+  // @end
 
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)

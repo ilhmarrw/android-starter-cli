@@ -8,17 +8,32 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+// @!hilt
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+// @end
 import com.example.template.R
+// @!hilt
 import com.example.template.data.DefaultDataRepository
+// @end
 import com.example.template.databinding.FragmentMainBinding
+// @hilt
+import dagger.hilt.android.AndroidEntryPoint
+// @end
 import kotlinx.coroutines.launch
 
+// @hilt
+@AndroidEntryPoint
+// @end
 class MainFragment : Fragment(R.layout.fragment_main) {
+  // @hilt
+  private val viewModel: MainScreenViewModel by viewModels()
+  // @end
+  // @!hilt
   private val viewModel: MainScreenViewModel by viewModels {
     viewModelFactory { initializer { MainScreenViewModel(DefaultDataRepository()) } }
   }
+  // @end
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)

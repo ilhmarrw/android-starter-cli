@@ -28,3 +28,6 @@ test('unknown marker throws', () => {
     assert.throws(() => applyMarkers(`${marker}\nx\n// @end\n`, new Set(), 'A.kt'), /Unknown marker "@(rooms|nope)" in A\.kt/, marker)
   }
 })
+test('! cannot be combined with a list', () => {
+  assert.throws(() => applyMarkers('// @!room,coil\nx\n// @end\n', new Set(), 'A.kt'), /Unknown marker "@!room" in A\.kt/)
+})

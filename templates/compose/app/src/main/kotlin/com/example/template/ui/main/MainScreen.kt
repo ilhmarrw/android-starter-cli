@@ -17,15 +17,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+// @hilt
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+// @end
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+// @!hilt
 import androidx.lifecycle.viewmodel.compose.viewModel
+// @end
 import com.example.template.R
+// @!hilt
 import com.example.template.data.DefaultDataRepository
+// @end
 import com.example.template.ui.theme.AppTheme
 
 @Composable
 fun MainScreen(
+  // @hilt
+  viewModel: MainScreenViewModel = hiltViewModel(),
+  // @end
+  // @!hilt
   viewModel: MainScreenViewModel = viewModel { MainScreenViewModel(DefaultDataRepository()) },
+  // @end
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   MainContent(uiState)

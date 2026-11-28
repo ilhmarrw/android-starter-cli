@@ -7,7 +7,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.example.template.databinding.ActivityMainBinding
+// @hilt
+import dagger.hilt.android.AndroidEntryPoint
+// @end
 
+// @hilt
+@AndroidEntryPoint
+// @end
 class MainActivity : AppCompatActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)

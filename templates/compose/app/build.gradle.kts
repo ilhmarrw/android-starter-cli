@@ -2,6 +2,10 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  // @hilt
+  alias(libs.plugins.ksp)
+  alias(libs.plugins.hilt)
+  // @end
 }
 
 android {
@@ -53,6 +57,14 @@ dependencies {
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+  implementation(libs.kotlinx.coroutines.android)
+
+  // @hilt
+  implementation(libs.hilt.android)
+  implementation(libs.hilt.lifecycle.viewmodel.compose)
+  ksp(libs.hilt.compiler)
+  // @end
 
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)

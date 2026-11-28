@@ -18,7 +18,9 @@ export function applyMarkers(text, flags, file = '') {
         if (stack.length === 0) throw new Error(`Unbalanced marker in ${file}`)
         stack.pop()
       } else {
-        for (const name of condition.replace(/^!/, '').split(',')) {
+        // "!" negates a single name only, so "!a,b" fails as the unknown name "!a".
+        const names = /^![^,]+$/.test(condition) ? [condition.slice(1)] : condition.split(',')
+        for (const name of names) {
           if (!ADDONS.includes(name)) throw new Error(`Unknown marker "@${name}" in ${file}`)
         }
         stack.push(holds(condition, flags))

@@ -3,6 +3,10 @@ package com.example.template.ui.main
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.template.data.DataRepository
+// @hilt
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+// @end
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -17,7 +21,13 @@ sealed interface MainScreenUiState {
   data class Success(val data: List<String>) : MainScreenUiState
 }
 
+// @hilt
+@HiltViewModel
+class MainScreenViewModel @Inject constructor(dataRepository: DataRepository) : ViewModel() {
+// @end
+// @!hilt
 class MainScreenViewModel(dataRepository: DataRepository) : ViewModel() {
+// @end
   val uiState: StateFlow<MainScreenUiState> =
     dataRepository.data
       .map<List<String>, MainScreenUiState>(MainScreenUiState::Success)
