@@ -56,6 +56,11 @@ dependencies {
   ksp(libs.hilt.compiler)
   // @end
 
+  // @room
+  implementation(libs.room.runtime)
+  ksp(libs.room.compiler)
+  // @end
+
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
 }

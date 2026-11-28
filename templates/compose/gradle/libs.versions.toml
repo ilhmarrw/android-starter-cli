@@ -7,6 +7,9 @@ ksp = "2.3.14"
 hilt = "2.60.1"
 androidxHilt = "1.4.0"
 # @end
+# @room
+room = "2.8.5"
+# @end
 junit = "4.13.2"
 androidxCore = "1.19.1"
 androidxLifecycle = "2.11.1"
@@ -34,6 +37,10 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "androidxHilt" }
+# @end
+# @room
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 # @end
 
 [plugins]
