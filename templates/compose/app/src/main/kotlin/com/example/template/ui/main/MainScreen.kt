@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 // @end
 import androidx.compose.foundation.layout.fillMaxSize
-// @coil
 import androidx.compose.foundation.layout.fillMaxWidth
-// @end
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,34 +74,36 @@ private fun MainContent(
   // @end
 ) {
   Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) { padding ->
-    Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-      when (uiState) {
-        MainScreenUiState.Loading -> CircularProgressIndicator()
-        MainScreenUiState.Error -> Text(stringResource(R.string.error_loading))
-        is MainScreenUiState.Success ->
-          Column {
-            // @coil
-            AsyncImage(
-              model = IMAGE_URL,
-              contentDescription = null,
-              modifier = Modifier.fillMaxWidth().aspectRatio(2f),
-            )
-            // @end
-            // @datastore
-            Text(
-              text = pluralStringResource(R.plurals.launch_count, launchCount, launchCount),
-              modifier = Modifier.padding(16.dp),
-              style = MaterialTheme.typography.bodyLarge,
-            )
-            // @end
-            uiState.data.forEach {
-              Text(
-                text = stringResource(R.string.greeting, it),
-                modifier = Modifier.padding(16.dp),
-                style = MaterialTheme.typography.bodyLarge,
-              )
+    Column(Modifier.fillMaxSize().padding(padding)) {
+      // @coil
+      AsyncImage(
+        model = IMAGE_URL,
+        contentDescription = null,
+        modifier = Modifier.fillMaxWidth().aspectRatio(2f),
+      )
+      // @end
+      // @datastore
+      Text(
+        text = pluralStringResource(R.plurals.launch_count, launchCount, launchCount),
+        modifier = Modifier.padding(16.dp),
+        style = MaterialTheme.typography.bodyLarge,
+      )
+      // @end
+      Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        when (uiState) {
+          MainScreenUiState.Loading -> CircularProgressIndicator()
+          MainScreenUiState.Error -> Text(stringResource(R.string.error_loading))
+          is MainScreenUiState.Success ->
+            Column {
+              uiState.data.forEach {
+                Text(
+                  text = stringResource(R.string.greeting, it),
+                  modifier = Modifier.padding(16.dp),
+                  style = MaterialTheme.typography.bodyLarge,
+                )
+              }
             }
-          }
+        }
       }
     }
   }
