@@ -17,6 +17,9 @@ const TEMPLATES = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates
 const TEXT_FILES = new Set(['.kt', '.kts', '.xml'])
 const PLACEHOLDER_PACKAGE = 'com.example.template'
 const PLACEHOLDER_NAME = 'TemplateApp'
+// Editors and Gradle drop these into the templates as soon as someone opens the folder.
+const LOCAL_ARTIFACTS = new Set(['.gradle', '.idea', '.kotlin', '.settings', 'build', '.project', '.classpath', 'local.properties'])
+export const isLocalArtifact = (templatePath) => templatePath.split(sep).some((part) => LOCAL_ARTIFACTS.has(part))
 // A package segment that is a Java or Kotlin keyword produces a project that cannot compile.
 const KEYWORDS = new Set(
   ('abstract as assert boolean break byte case catch char class const continue default do double else enum ' +
@@ -66,9 +69,11 @@ function copyLayer(layer, { name, packageName, minSdk, dir }) {
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue
     const source = join(entry.parentPath, entry.name)
+    const templatePath = relative(root, source)
+    if (isLocalArtifact(templatePath)) continue
     const target = join(
       dir,
-      relative(root, source)
+      templatePath
         .replace(join(...PLACEHOLDER_PACKAGE.split('.')) + sep, join(...packageName.split('.')) + sep)
         // npm drops .gitignore files from packages, so templates store them without the dot.
         .replace(/gitignore$/, '.gitignore'),

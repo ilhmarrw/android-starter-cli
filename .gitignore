@@ -1,0 +1,12 @@
+# Editor and Gradle caches, which appear when a template folder is opened.
+.gradle/
+.idea/
+.kotlin/
+.settings/
+build/
+.project
+.classpath
+local.properties
+
+node_modules/
+*.tgz

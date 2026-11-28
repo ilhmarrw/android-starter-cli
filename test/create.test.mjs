@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { create } from '../bin/create.mjs'
+import { create, isLocalArtifact } from '../bin/create.mjs'
 
 for (const ui of ['compose', 'xml']) {
   test(`${ui}: renames every placeholder`, (t) => {
@@ -30,6 +30,15 @@ test('rejects input that would produce a broken project', () => {
   assert.throws(() => create(['Demo', '--xml', '--compose']), /not both/)
   assert.throws(() => create(['Demo', '--min-sdk', 'abc']), /min-sdk/)
   assert.throws(() => create(['Demo', '--min-sdk', '23']), /min-sdk/)
+})
+
+test('skips editor and build files left inside the templates', () => {
+  for (const path of ['.gradle/9.9.3/gc.properties', 'app/build/outputs/app.apk', 'local.properties']) {
+    assert.ok(isLocalArtifact(join(path)), path)
+  }
+  for (const path of ['build.gradle.kts', 'app/gitignore', 'gradle/wrapper/gradle-wrapper.jar']) {
+    assert.ok(!isLocalArtifact(join(path)), path)
+  }
 })
 
 test('refuses to write into a folder that is not empty', () => {
