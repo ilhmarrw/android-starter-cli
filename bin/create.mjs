@@ -4,6 +4,7 @@ import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { ADDONS, applyMarkers } from './markers.mjs'
 import { checkStudio, chooseAgp, detectStudios } from './studio.mjs'
 
 const USAGE = `Usage: android-starter-cli [Name] [options]
@@ -16,15 +17,23 @@ Run without a name to be asked for it.
   --min-sdk <level>    Minimum SDK, 24-37 (default: 24)
   --dir <path>         Output folder (default: ./<Name>)
   --studio <version>   Your Android Studio version (default: detected)
-  -h, --help           Show this help`
+  -h, --help           Show this help
+
+Add-ons:
+  --hilt               Hilt dependency injection
+  --room               Room database (adds --hilt)
+  --retrofit           Retrofit + OkHttp networking (adds --hilt)
+  --datastore          DataStore preferences (adds --hilt)
+  --coil               Coil image loading`
 
 const TEMPLATES = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates')
 const TEXT_FILES = new Set(['.kt', '.kts', '.xml', '.toml'])
 const PLACEHOLDER_PACKAGE = 'com.example.template'
 const PLACEHOLDER_NAME = 'TemplateApp'
 // Editors and Gradle drop these into the templates as soon as someone opens the folder.
-const LOCAL_ARTIFACTS = new Set(['.gradle', '.idea', '.kotlin', '.settings', 'build', '.project', '.classpath', 'local.properties'])
+const LOCAL_ARTIFACTS = new Set(['.keep', '.gradle', '.idea', '.kotlin', '.settings', 'build', '.project', '.classpath', 'local.properties'])
 export const isLocalArtifact = (templatePath) => templatePath.split(sep).some((part) => LOCAL_ARTIFACTS.has(part))
+const NEEDS_HILT = ['room', 'retrofit', 'datastore']
 // A package segment that is a Java or Kotlin keyword produces a project that cannot compile.
 const KEYWORDS = new Set(
   ('abstract as assert boolean break byte case catch char class const continue default do double else enum ' +
@@ -33,6 +42,16 @@ const KEYWORDS = new Set(
     'synchronized this throw throws transient true try typealias typeof val var void volatile when while').split(' '),
 )
 
+export { ADDONS }
+
+export function resolveAddons(values) {
+  const addons = new Set(ADDONS.filter((flag) => values[flag]))
+  const needed = NEEDS_HILT.filter((flag) => addons.has(flag))
+  const implied = needed.length > 0 && !addons.has('hilt')
+  if (needed.length > 0) addons.add('hilt')
+  return { addons, note: implied ? `Added Hilt (needed by ${needed.map((flag) => `--${flag}`).join(', ')})` : null }
+}
+
 function readArgs(argv) {
   return parseArgs({
     args: argv,
@@ -40,6 +59,7 @@ function readArgs(argv) {
     options: {
       compose: { type: 'boolean' },
       xml: { type: 'boolean' },
+      ...Object.fromEntries(ADDONS.map((flag) => [flag, { type: 'boolean' }])),
       package: { type: 'string' },
       'min-sdk': { type: 'string', default: '24' },
       dir: { type: 'string' },
@@ -92,7 +112,9 @@ function parse(argv) {
   const { studio } = values
   if (studio !== undefined) checkStudio(studio)
 
-  return { name, packageName, minSdk, studio, ui: values.xml ? 'xml' : 'compose', dir: resolve(values.dir ?? name) }
+  const { addons, note: addonNote } = resolveAddons(values)
+
+  return { name, packageName, minSdk, studio, addons, addonNote, ui: values.xml ? 'xml' : 'compose', dir: resolve(values.dir ?? name) }
 }
 
 async function askUntilValid(ask, log, question, check, fallback = '') {
@@ -141,8 +163,8 @@ export async function completeArgs(argv, ask, log = console.log) {
   return [...added, ...argv]
 }
 
-function copyLayer(layer, { name, packageName, minSdk, agp, dir }) {
-  const root = join(TEMPLATES, layer)
+export function copyLayer(layer, { name, packageName, minSdk, agp, dir, addons }) {
+  const root = resolve(TEMPLATES, layer)
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue
     const source = join(entry.parentPath, entry.name)
@@ -155,16 +177,19 @@ function copyLayer(layer, { name, packageName, minSdk, agp, dir }) {
         // npm drops .gitignore files from packages, so templates store them without the dot.
         .replace(/gitignore$/, '.gitignore'),
     )
-    mkdirSync(dirname(target), { recursive: true })
     if (!TEXT_FILES.has(extname(source))) {
+      mkdirSync(dirname(target), { recursive: true })
       cpSync(source, target)
       continue
     }
-    const text = readFileSync(source, 'utf8')
+    const text = applyMarkers(readFileSync(source, 'utf8'), addons, templatePath)
       .replaceAll(PLACEHOLDER_PACKAGE, packageName)
       .replaceAll(PLACEHOLDER_NAME, name)
       .replace('minSdk = 24', `minSdk = ${minSdk}`)
       .replace(/^agp = "[^"]+"/m, (line) => (agp ? `agp = "${agp}"` : line))
+    // A file wrapped entirely in markers belongs to an add-on that is off.
+    if (text.trim() === '') continue
+    mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, text)
   }
 }
@@ -177,10 +202,12 @@ export function create(argv) {
 
   copyLayer('base', options)
   copyLayer(options.ui, { ...options, agp })
+  for (const flag of ADDONS) if (options.addons.has(flag)) copyLayer(join('addons', flag), options)
   chmodSync(join(options.dir, 'gradlew'), 0o755)
 
   console.log(`Created ${options.name} (${options.ui}) in ${options.dir}`)
   console.log(`Package: ${options.packageName}`)
+  if (options.addonNote) console.log(options.addonNote)
   for (const note of notes) console.log(note)
 }
 

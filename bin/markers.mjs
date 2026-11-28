@@ -1,3 +1,4 @@
+export const ADDONS = ['hilt', 'room', 'retrofit', 'datastore', 'coil']
 const MARKER = /^(?:\/\/|#)\s*@([\w!,]+)$|^<!--\s*@([\w!,]+)\s*-->$/
 
 function holds(condition, flags) {
@@ -17,6 +18,9 @@ export function applyMarkers(text, flags, file = '') {
         if (stack.length === 0) throw new Error(`Unbalanced marker in ${file}`)
         stack.pop()
       } else {
+        for (const name of condition.replace(/^!/, '').split(',')) {
+          if (!ADDONS.includes(name)) throw new Error(`Unknown marker "@${name}" in ${file}`)
+        }
         stack.push(holds(condition, flags))
       }
       continue

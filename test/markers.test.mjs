@@ -22,4 +22,9 @@ test('unbalanced throws', () => {
   assert.throws(() => applyMarkers('// @room\nx\n', new Set(), 'A.kt'), /Unbalanced marker in A\.kt/)
   assert.throws(() => applyMarkers('x\n// @end\n', new Set(), 'A.kt'), /Unbalanced marker in A\.kt/)
 })
-test('leaves CRLF lines alone', () => assert.equal(applyMarkers('a\r\n// @x\r\nb\r\n// @end\r\n', new Set()), 'a\r\n'))
+test('leaves CRLF lines alone', () => assert.equal(applyMarkers('a\r\n// @room\r\nb\r\n// @end\r\n', new Set()), 'a\r\n'))
+test('unknown marker throws', () => {
+  for (const marker of ['// @rooms', '// @room,nope', '// @!nope']) {
+    assert.throws(() => applyMarkers(`${marker}\nx\n// @end\n`, new Set(), 'A.kt'), /Unknown marker "@(rooms|nope)" in A\.kt/, marker)
+  }
+})
