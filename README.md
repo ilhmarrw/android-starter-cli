@@ -37,6 +37,27 @@ npx github:ilhmarrw/android-starter-cli MyApp --xml --package id.company.app --m
 
 Generated projects need the Android SDK (`ANDROID_HOME`, or open them in Android Studio).
 
+### Add-ons
+
+Add libraries with flags:
+
+```bash
+npx github:ilhmarrw/android-starter-cli MyApp --hilt --room --retrofit
+```
+
+| Flag          | What it adds                                                   | Adds Hilt |
+|---------------|----------------------------------------------------------------|-----------|
+| `--hilt`      | Hilt, with the ViewModel and repository injected               |           |
+| `--room`      | Room database, with the items stored locally                   | Yes       |
+| `--retrofit`  | Retrofit and OkHttp, with the items loaded from an example API | Yes       |
+| `--datastore` | DataStore preferences, with a launch counter                   | Yes       |
+| `--coil`      | Coil image loading, with an example image                      | No        |
+
+With `--room` and `--retrofit` together, the items load from the API into the database, and the screen shows the
+database. Without a connection, it shows what's stored.
+
+Coroutines are always included.
+
 ## Android Studio support
 
 Each Android Studio version supports the Android Gradle plugin (AGP) only up to a certain version. The generator
@@ -81,6 +102,7 @@ android-starter-cli [Name] [options]
 | `--dir <path>`       | Sets the output folder               | `./<Name>`           |
 | `--studio <version>` | Picks AGP for this Android Studio    | Detected             |
 | `-h`, `--help`       | Shows help without creating anything |                      |
+| `--hilt` and others  | See [Add-ons](#add-ons)              | Off                  |
 
 - Use `--compose` or `--xml`, not both.
 - The default package uses your project name in lowercase, without `-` or `_`.
@@ -112,6 +134,13 @@ Run without a name to be asked for it.
   --dir <path>         Output folder (default: ./<Name>)
   --studio <version>   Your Android Studio version (default: detected)
   -h, --help           Show this help
+
+Add-ons:
+  --hilt               Hilt dependency injection
+  --room               Room database (adds --hilt)
+  --retrofit           Retrofit + OkHttp networking (adds --hilt)
+  --datastore          DataStore preferences (adds --hilt)
+  --coil               Coil image loading
 ```
 
 ## What you get
@@ -129,9 +158,12 @@ Versions are updated by hand for now.
 
 ```bash
 node bin/create.mjs MyApp --xml
-npm test         # generator only, takes seconds
-npm run verify   # 4 builds (each UI with each AGP): unit tests, lint, debug and minified release
+npm test                         # generator only, takes seconds
+npm run verify                   # 8 builds: each UI with each AGP, with no add-ons and with all of them
+node scripts/verify.mjs --room   # 4 builds with only these add-ons
 ```
+
+Each build runs unit tests, lint, and a debug and a minified release build.
 
 `verify` does not launch the app. After a version change, also run the minified release on a device.
 
