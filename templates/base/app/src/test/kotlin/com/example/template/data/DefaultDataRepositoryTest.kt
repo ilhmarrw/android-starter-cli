@@ -6,10 +6,8 @@ import com.example.template.data.local.ItemDao
 import com.example.template.data.local.ItemEntity
 // @end
 // @retrofit
-// @!room
 import com.example.template.data.remote.ItemApi
 import com.example.template.data.remote.ItemDto
-// @end
 // @end
 // @room
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,13 +25,12 @@ import org.junit.Assert.assertTrue
 // @end
 import org.junit.Test
 // @retrofit
-// @!room
 import java.io.IOException
-// @end
 // @end
 
 class DefaultDataRepositoryTest {
   // @room
+  // @!retrofit
   @Test
   fun seedsSampleRowWhenEmpty() = runTest {
     val repository = DefaultDataRepository(FakeItemDao())
@@ -42,6 +39,40 @@ class DefaultDataRepositoryTest {
 
     assertEquals(listOf("Android"), titles)
   }
+  // @end
+  // @end
+  // @room
+  // @retrofit
+  @Test
+  fun refreshesFromApi() = runTest {
+    val dao = FakeItemDao()
+    val repository = DefaultDataRepository(dao, FakeItemApi { listOf(ItemDto(1, "First"), ItemDto(2, "Second")) })
+
+    repository.data.first()
+
+    assertEquals(listOf("First", "Second"), dao.observeTitles().first())
+  }
+
+  @Test
+  fun keepsCacheWhenOffline() = runTest {
+    val dao = FakeItemDao()
+    dao.upsertAll(listOf(ItemEntity(1, "Cached")))
+    val repository = DefaultDataRepository(dao, FakeItemApi { throw IOException("offline") })
+
+    val titles = repository.data.first { it.isNotEmpty() }
+
+    assertEquals(listOf("Cached"), titles)
+  }
+
+  @Test
+  fun seedsSampleRowWhenOfflineAndEmpty() = runTest {
+    val repository = DefaultDataRepository(FakeItemDao(), FakeItemApi { throw IOException("offline") })
+
+    val titles = repository.data.first { it.isNotEmpty() }
+
+    assertEquals(listOf("Android"), titles)
+  }
+  // @end
   // @end
   // @retrofit
   // @!room
@@ -78,11 +109,9 @@ private class FakeItemDao : ItemDao {
 }
 // @end
 // @retrofit
-// @!room
 
 private class FakeItemApi(private val response: () -> List<ItemDto>) : ItemApi {
   override suspend fun items() = response()
 }
-// @end
 // @end
 // @end

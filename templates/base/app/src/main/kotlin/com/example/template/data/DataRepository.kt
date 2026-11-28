@@ -5,12 +5,15 @@ import com.example.template.data.local.ItemDao
 import com.example.template.data.local.ItemEntity
 // @end
 // @retrofit
-// @!room
 import com.example.template.data.remote.ItemApi
-// @end
 // @end
 // @hilt
 import javax.inject.Inject
+// @end
+// @room
+// @retrofit
+import kotlin.coroutines.cancellation.CancellationException
+// @end
 // @end
 import kotlinx.coroutines.flow.Flow
 // @!room
@@ -44,11 +47,26 @@ class DefaultDataRepository : DataRepository {
 // @end
 // @end
 // @room
+// @!retrofit
 class DefaultDataRepository @Inject constructor(private val itemDao: ItemDao) : DataRepository {
   override val data: Flow<List<String>> = itemDao.observeTitles().onStart {
     if (itemDao.count() == 0) itemDao.upsertAll(listOf(ItemEntity(1, "Android")))
   }
 }
+// @end
+// @retrofit
+class DefaultDataRepository @Inject constructor(
+  private val itemDao: ItemDao,
+  private val itemApi: ItemApi,
+) : DataRepository {
+  override val data: Flow<List<String>> = itemDao.observeTitles().onStart {
+    runCatching { itemDao.upsertAll(itemApi.items().map { ItemEntity(it.id, it.title) }) }.onFailure { error ->
+      if (error is CancellationException) throw error
+      if (itemDao.count() == 0) itemDao.upsertAll(listOf(ItemEntity(1, "Android")))
+    }
+  }
+}
+// @end
 // @end
 // @retrofit
 // @!room
