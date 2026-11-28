@@ -1,9 +1,15 @@
 package com.example.template.ui.main
 
 import com.example.template.data.DataRepository
+// @datastore
+import com.example.template.data.SettingsStore
+// @end
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+// @datastore
+import kotlinx.coroutines.flow.MutableStateFlow
+// @end
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -24,7 +30,7 @@ class MainScreenViewModelTest {
 
   @Test
   fun uiState_showsRepositoryData() = runTest {
-    val viewModel = MainScreenViewModel(FakeDataRepository(flowOf(listOf("Sample"))))
+    val viewModel = viewModel(flowOf(listOf("Sample")))
 
     val state = viewModel.uiState.first { it != MainScreenUiState.Loading }
 
@@ -33,12 +39,40 @@ class MainScreenViewModelTest {
 
   @Test
   fun uiState_showsErrorWhenRepositoryFails() = runTest {
-    val viewModel = MainScreenViewModel(FakeDataRepository(flow { error("boom") }))
+    val viewModel = viewModel(flow { error("boom") })
 
     val state = viewModel.uiState.first { it != MainScreenUiState.Loading }
 
     assertEquals(MainScreenUiState.Error, state)
   }
+// @datastore
+
+  @Test
+  fun incrementsLaunchCountOnStart() = runTest {
+    val viewModel = viewModel(flowOf(emptyList()))
+
+    viewModel.launchCount.first { it == 1 }
+  }
+// @end
+
+  private fun viewModel(data: Flow<List<String>>) =
+    MainScreenViewModel(
+      FakeDataRepository(data),
+      // @datastore
+      FakeSettingsStore(),
+      // @end
+    )
 }
 
 private class FakeDataRepository(override val data: Flow<List<String>>) : DataRepository
+// @datastore
+
+private class FakeSettingsStore : SettingsStore {
+  private val count = MutableStateFlow(0)
+  override val launchCount: Flow<Int> = count
+
+  override suspend fun incrementLaunchCount() {
+    count.value += 1
+  }
+}
+// @end

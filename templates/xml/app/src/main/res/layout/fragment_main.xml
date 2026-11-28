@@ -10,6 +10,24 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/app_name" />
 
+    <!-- @coil -->
+    <ImageView
+        android:id="@+id/image"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+    <!-- @end -->
+
+    <!-- @datastore -->
+    <TextView
+        android:id="@+id/launchCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+    <!-- @end -->
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

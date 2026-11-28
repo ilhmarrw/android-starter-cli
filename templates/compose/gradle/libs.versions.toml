@@ -15,6 +15,12 @@ retrofit = "3.0.0"
 okhttp = "5.5.1"
 kotlinxSerialization = "1.13.0"
 # @end
+# @datastore
+datastore = "1.3.0"
+# @end
+# @coil
+coil = "3.6.3"
+# @end
 junit = "4.13.2"
 androidxCore = "1.19.1"
 androidxLifecycle = "2.11.1"
@@ -46,6 +52,14 @@ hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-view
 # @room
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+# @end
+
+# @datastore
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+# @end
+# @coil
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 # @end
 
 # @retrofit

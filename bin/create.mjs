@@ -165,6 +165,8 @@ export async function completeArgs(argv, ask, log = console.log) {
 
 export function copyLayer(layer, { name, packageName, minSdk, agp, dir, addons }) {
   const root = resolve(TEMPLATES, layer)
+  // An add-on can need no files of its own, and git keeps no empty folder.
+  if (!existsSync(root)) return
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue
     const source = join(entry.parentPath, entry.name)

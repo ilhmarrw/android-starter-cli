@@ -2,7 +2,13 @@ package com.example.template.ui.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+// @coil
+import androidx.compose.foundation.layout.aspectRatio
+// @end
 import androidx.compose.foundation.layout.fillMaxSize
+// @coil
+import androidx.compose.foundation.layout.fillMaxWidth
+// @end
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,12 +30,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 // @!hilt
 import androidx.lifecycle.viewmodel.compose.viewModel
 // @end
+// @coil
+import coil3.compose.AsyncImage
+// @end
 import com.example.template.R
 // @!hilt
 import com.example.template.data.DefaultDataRepository
 // @end
 import com.example.template.ui.theme.AppTheme
 
+// @coil
+private const val IMAGE_URL = "https://picsum.photos/seed/android/600/300"
+
+// @end
 @Composable
 fun MainScreen(
   // @hilt
@@ -40,12 +53,25 @@ fun MainScreen(
   // @end
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  MainContent(uiState)
+  // @datastore
+  val launchCount by viewModel.launchCount.collectAsStateWithLifecycle()
+  // @end
+  MainContent(
+    uiState,
+    // @datastore
+    launchCount,
+    // @end
+  )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainContent(uiState: MainScreenUiState) {
+private fun MainContent(
+  uiState: MainScreenUiState,
+  // @datastore
+  launchCount: Int,
+  // @end
+) {
   Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) { padding ->
     Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
       when (uiState) {
@@ -53,6 +79,20 @@ private fun MainContent(uiState: MainScreenUiState) {
         MainScreenUiState.Error -> Text(stringResource(R.string.error_loading))
         is MainScreenUiState.Success ->
           Column {
+            // @coil
+            AsyncImage(
+              model = IMAGE_URL,
+              contentDescription = null,
+              modifier = Modifier.fillMaxWidth().aspectRatio(2f),
+            )
+            // @end
+            // @datastore
+            Text(
+              text = stringResource(R.string.launch_count, launchCount),
+              modifier = Modifier.padding(16.dp),
+              style = MaterialTheme.typography.bodyLarge,
+            )
+            // @end
             uiState.data.forEach {
               Text(
                 text = stringResource(R.string.greeting, it),
@@ -69,5 +109,12 @@ private fun MainContent(uiState: MainScreenUiState) {
 @Preview(showBackground = true)
 @Composable
 private fun MainContentPreview() {
-  AppTheme { MainContent(MainScreenUiState.Success(listOf("Android"))) }
+  AppTheme {
+    MainContent(
+      MainScreenUiState.Success(listOf("Android")),
+      // @datastore
+      launchCount = 3,
+      // @end
+    )
+  }
 }

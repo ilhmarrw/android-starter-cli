@@ -176,6 +176,16 @@ test('does not write a file whose markers leave it empty', (t) => {
   assert.deepEqual(readdirSync(dir).sort(), ['Main.kt', 'Room.kt'])
 })
 
+test('skips a layer folder that does not exist', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'caa-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const dir = join(root, 'out')
+
+  copyLayer(join(root, 'missing'), { name: 'Demo', packageName: 'com.example.demo', minSdk: 24, dir, addons: new Set() })
+
+  assert.ok(!existsSync(dir))
+})
+
 test('refuses to write into a folder that is not empty', () => {
   assert.throws(() => create(['Demo', '--dir', import.meta.dirname]), /not empty/)
 })

@@ -12,6 +12,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 // @end
+// @coil
+import coil3.load
+// @end
 import com.example.template.R
 // @!hilt
 import com.example.template.data.DefaultDataRepository
@@ -22,6 +25,10 @@ import dagger.hilt.android.AndroidEntryPoint
 // @end
 import kotlinx.coroutines.launch
 
+// @coil
+private const val IMAGE_URL = "https://picsum.photos/seed/android/600/300"
+
+// @end
 // @hilt
 @AndroidEntryPoint
 // @end
@@ -38,10 +45,20 @@ class MainFragment : Fragment(R.layout.fragment_main) {
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
     val binding = FragmentMainBinding.bind(view)
+    // @coil
+    binding.image.load(IMAGE_URL)
+    // @end
 
     viewLifecycleOwner.lifecycleScope.launch {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-        viewModel.uiState.collect { binding.render(it) }
+        launch { viewModel.uiState.collect { binding.render(it) } }
+        // @datastore
+        launch {
+          viewModel.launchCount.collect {
+            binding.launchCount.text = getString(R.string.launch_count, it)
+          }
+        }
+        // @end
       }
     }
   }

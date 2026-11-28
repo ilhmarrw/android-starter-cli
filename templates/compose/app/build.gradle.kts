@@ -74,6 +74,15 @@ dependencies {
   ksp(libs.room.compiler)
   // @end
 
+  // @datastore
+  implementation(libs.androidx.datastore.preferences)
+  // @end
+
+  // @coil
+  implementation(libs.coil.compose)
+  implementation(libs.coil.network.okhttp)
+  // @end
+
   // @retrofit
   implementation(libs.retrofit)
   implementation(libs.retrofit.converter.kotlinx.serialization)
