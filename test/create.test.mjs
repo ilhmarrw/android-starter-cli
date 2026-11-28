@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { completeArgs, create, isLocalArtifact } from '../bin/create.mjs'
+import { chooseAgp, COMPATIBLE, detectStudios, NEWEST } from '../bin/studio.mjs'
 
 for (const ui of ['compose', 'xml']) {
   test(`${ui}: renames every placeholder`, (t) => {
@@ -30,6 +31,76 @@ test('rejects input that would produce a broken project', () => {
   assert.throws(() => create(['Demo', '--xml', '--compose']), /not both/)
   assert.throws(() => create(['Demo', '--min-sdk', 'abc']), /min-sdk/)
   assert.throws(() => create(['Demo', '--min-sdk', '23']), /min-sdk/)
+  assert.throws(() => create(['Demo', '--studio', '2026.2']), /Invalid --studio/)
+})
+
+const templateAgp = (ui) =>
+  readFileSync(join(import.meta.dirname, '..', 'templates', ui, 'gradle', 'libs.versions.toml'), 'utf8').match(
+    /^agp = "([^"]+)"/m,
+  )[1]
+
+test('templates stay on the AGP line that NEWEST gives a Studio version for', () => {
+  // If this fails after an AGP update, set NEWEST in bin/studio.mjs from Google's compatibility table.
+  for (const ui of ['compose', 'xml']) assert.ok(templateAgp(ui).startsWith(`${NEWEST.agp}.`), ui)
+})
+
+for (const ui of ['compose', 'xml']) {
+  test(`${ui}: writes the AGP that matches --studio`, (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'caa-'))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+
+    for (const [studio, expected] of [
+      [COMPATIBLE.studio, COMPATIBLE.agp],
+      [NEWEST.studio, templateAgp(ui)],
+    ]) {
+      const dir = join(root, studio)
+      create(['DemoApp', `--${ui}`, '--studio', studio, '--dir', dir])
+      const catalog = readFileSync(join(dir, 'gradle', 'libs.versions.toml'), 'utf8')
+      assert.equal(catalog.match(/^agp = "([^"]+)"/m)[1], expected, studio)
+    }
+  })
+}
+
+test('chooses AGP from the requested or installed Studio', () => {
+  const cases = [
+    { installed: [], agp: COMPATIBLE.agp, says: /not found/ },
+    { installed: ['2025.2.3'], agp: COMPATIBLE.agp, says: /can't open/ },
+    { installed: ['2025.3.2'], agp: COMPATIBLE.agp, says: /is available with/ },
+    { installed: ['2026.2.1'], agp: COMPATIBLE.agp, says: /is available with/ },
+    { installed: ['2026.2.2'], agp: null, says: /using AGP 9\.5\.$/ },
+    { installed: ['2026.10.1'], agp: null, says: /newer than this generator knows/ },
+    // Unsupported installs are ignored, then the oldest supported one wins.
+    { installed: ['2026.2.2', '2025.1.4', '2026.2.1'], agp: COMPATIBLE.agp, says: /Detected Android Studio 2026\.2\.1,/ },
+    { requested: '2026.2.2', installed: ['2025.3.2'], agp: null, says: /from --studio/ },
+  ]
+  for (const { requested, installed, agp, says } of cases) {
+    const result = chooseAgp(requested, installed)
+    const label = `${requested ?? ''} [${installed}]`
+    assert.equal(result.agp, agp, label)
+    assert.match(result.notes.join('\n'), says, label)
+  }
+})
+
+test('detects Android Studio installs and skips everything else', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'caa-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const installs = {
+    'Android Studio': '{"dataDirectoryName":"AndroidStudio2026.2.1"}',
+    Preview: '{"dataDirectoryName":"AndroidStudioPreview2026.3.1"}',
+    'Other IDE': '{"dataDirectoryName":"IntelliJIdea2026.2"}',
+    Broken: 'not json',
+    Leftover: null,
+  }
+  for (const [name, info] of Object.entries(installs)) {
+    mkdirSync(join(root, name, 'Resources'), { recursive: true })
+    if (info !== null) writeFileSync(join(root, name, 'Resources', 'product-info.json'), info)
+  }
+
+  const places = [
+    [root, 'Resources'],
+    [join(root, 'missing'), ''],
+  ]
+  assert.deepEqual(detectStudios(places), ['2026.2.1', '2026.3.1'])
 })
 
 test('skips editor and build files left inside the templates', () => {
@@ -111,6 +182,7 @@ test('rejects bad options before asking anything', async () => {
     ['--min-sdk', '23'],
     ['--package', 'com.new.app'],
     ['--dir', import.meta.dirname],
+    ['--studio', 'Rabbit'],
     ['--unknown'],
   ]) {
     await assert.rejects(answer(argv, []), undefined, argv.join(' '))
