@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
+import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
-const USAGE = `Usage: android-starter-cli <Name> [options]
+const USAGE = `Usage: android-starter-cli [Name] [options]
+
+Run without a name to be asked for it.
 
   --compose            Jetpack Compose UI (default)
   --xml                XML views with ViewBinding
@@ -28,8 +31,8 @@ const KEYWORDS = new Set(
     'synchronized this throw throws transient true try typealias typeof val var void volatile when while').split(' '),
 )
 
-function parse(argv) {
-  const { values, positionals } = parseArgs({
+function readArgs(argv) {
+  return parseArgs({
     args: argv,
     allowPositionals: true,
     options: {
@@ -41,27 +44,95 @@ function parse(argv) {
       help: { type: 'boolean', short: 'h' },
     },
   })
-  if (values.help) return null
+}
 
-  if (positionals.length !== 1) throw new Error('Give exactly one project name.')
-  const [name] = positionals
+function checkName(name) {
   if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(name)) {
     throw new Error(`Invalid name "${name}": start with a letter, then letters, digits, "-" or "_".`)
   }
-  if (values.compose && values.xml) throw new Error('Choose --compose or --xml, not both.')
+}
 
-  const packageName = values.package ?? `com.example.${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`
+function checkPackage(packageName) {
   const segments = packageName.split('.')
   if (segments.length < 2 || !segments.every((s) => /^[a-z][a-z0-9_]*$/.test(s) && !KEYWORDS.has(s))) {
     throw new Error(`Invalid package "${packageName}": use lowercase like com.company.app, without keywords.`)
   }
+}
 
+function checkFolder(dir) {
+  if (existsSync(dir) && readdirSync(dir).length > 0) throw new Error(`Folder is not empty: ${dir}`)
+}
+
+function checkUiAndMinSdk(values) {
+  if (values.compose && values.xml) throw new Error('Choose --compose or --xml, not both.')
   const minSdk = Number(values['min-sdk'])
   if (!Number.isInteger(minSdk) || minSdk < 24 || minSdk > 37) {
     throw new Error('--min-sdk must be a whole number from 24 to 37.')
   }
+  return minSdk
+}
+
+function defaultPackage(name) {
+  return `com.example.${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`
+}
+
+function parse(argv) {
+  const { values, positionals } = readArgs(argv)
+  if (values.help) return null
+
+  if (positionals.length !== 1) throw new Error('Give exactly one project name.')
+  const [name] = positionals
+  checkName(name)
+  const minSdk = checkUiAndMinSdk(values)
+  const packageName = values.package ?? defaultPackage(name)
+  checkPackage(packageName)
 
   return { name, packageName, minSdk, ui: values.xml ? 'xml' : 'compose', dir: resolve(values.dir ?? name) }
+}
+
+async function askUntilValid(ask, log, question, check, fallback = '') {
+  for (;;) {
+    const answer = (await ask(question)).trim() || fallback
+    try {
+      check(answer)
+      return answer
+    } catch (error) {
+      log(error.message)
+    }
+  }
+}
+
+// Asks for what is missing when no project name is given, and returns the completed arguments.
+export async function completeArgs(argv, ask, log = console.log) {
+  const { values, positionals } = readArgs(argv)
+  if (values.help || positionals.length > 0) return argv
+
+  // Bad options fail here so nobody answers questions for a run that cannot succeed.
+  checkUiAndMinSdk(values)
+  if (values.package !== undefined) checkPackage(values.package)
+  if (values.dir !== undefined) checkFolder(resolve(values.dir))
+
+  const name = await askUntilValid(ask, log, 'Project name: ', (answer) => {
+    checkName(answer)
+    if (values.dir === undefined) checkFolder(resolve(answer))
+  })
+  const added = [name]
+
+  if (values.package === undefined) {
+    let suggestion = defaultPackage(name)
+    try {
+      checkPackage(suggestion)
+    } catch {
+      suggestion = ''
+    }
+    const question = suggestion ? `Package name (${suggestion}): ` : 'Package name: '
+    added.push('--package', await askUntilValid(ask, log, question, checkPackage, suggestion))
+  }
+
+  if (!values.compose && !values.xml) log('UI: Compose (default, use --xml for XML views)')
+
+  // Added in front, because anything after a "--" in argv is read as a name.
+  return [...added, ...argv]
 }
 
 function copyLayer(layer, { name, packageName, minSdk, dir }) {
@@ -94,9 +165,7 @@ function copyLayer(layer, { name, packageName, minSdk, dir }) {
 export function create(argv) {
   const options = parse(argv)
   if (!options) return console.log(USAGE)
-  if (existsSync(options.dir) && readdirSync(options.dir).length > 0) {
-    throw new Error(`Folder is not empty: ${options.dir}`)
-  }
+  checkFolder(options.dir)
 
   copyLayer('base', options)
   copyLayer(options.ui, options)
@@ -106,9 +175,33 @@ export function create(argv) {
   console.log(`Package: ${options.packageName}`)
 }
 
+async function run(argv) {
+  if (!process.stdin.isTTY) return create(argv)
+
+  const prompt = createInterface({ input: process.stdin, output: process.stdout })
+  const cancel = new AbortController()
+  // Ctrl+C and Ctrl+D must settle the pending question, or Node exits with an unsettled-await warning.
+  prompt.on('SIGINT', () => cancel.abort())
+  prompt.on('close', () => cancel.abort())
+  let completed
+  try {
+    completed = await completeArgs(argv, (question) => prompt.question(question, { signal: cancel.signal }))
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error
+    console.log('\nCancelled. Nothing was created.')
+    process.exitCode = 130
+    // After Ctrl+D, closing the prompt alone can leave stdin holding the process open.
+    process.stdin.destroy()
+    return
+  } finally {
+    prompt.close()
+  }
+  create(completed)
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    create(process.argv.slice(2))
+    await run(process.argv.slice(2))
   } catch (error) {
     console.error(`Error: ${error.message}\n\n${USAGE}`)
     process.exit(1)
