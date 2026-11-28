@@ -1,5 +1,8 @@
 plugins {
   alias(libs.plugins.android.application)
+  // @retrofit
+  alias(libs.plugins.kotlin.serialization)
+  // @end
   // @hilt
   alias(libs.plugins.ksp)
   alias(libs.plugins.hilt)
@@ -33,6 +36,9 @@ android {
   }
   buildFeatures {
     viewBinding = true
+    // @retrofit
+    buildConfig = true
+    // @end
   }
 }
 
@@ -59,6 +65,14 @@ dependencies {
   // @room
   implementation(libs.room.runtime)
   ksp(libs.room.compiler)
+  // @end
+
+  // @retrofit
+  implementation(libs.retrofit)
+  implementation(libs.retrofit.converter.kotlinx.serialization)
+  implementation(libs.okhttp)
+  implementation(libs.okhttp.logging.interceptor)
+  implementation(libs.kotlinx.serialization.json)
   // @end
 
   testImplementation(libs.junit)

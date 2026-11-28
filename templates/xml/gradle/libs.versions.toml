@@ -1,5 +1,9 @@
 [versions]
 agp = "9.5.3"
+# @retrofit
+# Same Kotlin as AGP 9 built-in Kotlin; the serialization plugin must match it.
+kotlin = "2.2.10"
+# @end
 coroutines = "1.11.0"
 # @hilt
 ksp = "2.3.14"
@@ -7,6 +11,12 @@ hilt = "2.60.1"
 # @end
 # @room
 room = "2.8.5"
+# @end
+# @retrofit
+retrofit = "3.0.0"
+okhttp = "5.5.1"
+# Must be built on a Kotlin the template compiles with: AGP's built-in Kotlin 2.2.10 reads metadata up to 2.3, so 1.12+ (Kotlin 2.4) fails in XML.
+kotlinxSerialization = "1.11.0"
 # @end
 junit = "4.13.2"
 androidxCore = "1.19.1"
@@ -38,9 +48,20 @@ room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 # @end
 
+# @retrofit
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+retrofit-converter-kotlinx-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+okhttp-logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+# @end
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 # @hilt
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+# @end
+# @retrofit
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 # @end
