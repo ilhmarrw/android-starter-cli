@@ -31,7 +31,7 @@ const TEXT_FILES = new Set(['.kt', '.kts', '.xml', '.toml'])
 const PLACEHOLDER_PACKAGE = 'com.example.template'
 const PLACEHOLDER_NAME = 'TemplateApp'
 // Editors and Gradle drop these into the templates as soon as someone opens the folder.
-const LOCAL_ARTIFACTS = new Set(['.keep', '.gradle', '.idea', '.kotlin', '.settings', 'build', '.project', '.classpath', 'local.properties'])
+const LOCAL_ARTIFACTS = new Set(['.gradle', '.idea', '.kotlin', '.settings', 'build', '.project', '.classpath', 'local.properties'])
 export const isLocalArtifact = (templatePath) => templatePath.split(sep).some((part) => LOCAL_ARTIFACTS.has(part))
 const NEEDS_HILT = ['room', 'retrofit', 'datastore']
 // A package segment that is a Java or Kotlin keyword produces a project that cannot compile.

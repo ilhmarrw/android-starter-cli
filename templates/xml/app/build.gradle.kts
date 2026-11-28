@@ -56,27 +56,27 @@ dependencies {
   implementation(libs.androidx.navigation.fragment)
   implementation(libs.material)
   implementation(libs.kotlinx.coroutines.android)
-
   // @hilt
+
   implementation(libs.hilt.android)
   ksp(libs.hilt.compiler)
   // @end
-
   // @room
+
   implementation(libs.room.runtime)
   ksp(libs.room.compiler)
   // @end
-
   // @datastore
+
   implementation(libs.androidx.datastore.preferences)
   // @end
-
   // @coil
+
   implementation(libs.coil)
   implementation(libs.coil.network.okhttp)
   // @end
-
   // @retrofit
+
   implementation(libs.retrofit)
   implementation(libs.retrofit.converter.kotlinx.serialization)
   implementation(libs.okhttp)

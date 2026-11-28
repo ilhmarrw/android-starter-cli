@@ -111,7 +111,6 @@ test('skips editor and build files left inside the templates', () => {
   for (const path of ['build.gradle.kts', 'app/gitignore', 'gradle/wrapper/gradle-wrapper.jar']) {
     assert.ok(!isLocalArtifact(join(path)), path)
   }
-  assert.ok(isLocalArtifact(join('app', '.keep')))
 })
 
 test('resolves add-ons and the Hilt they imply', () => {
@@ -126,7 +125,7 @@ test('resolves add-ons and the Hilt they imply', () => {
 const subsets = Array.from({ length: 2 ** ADDONS.length }, (_, mask) => ADDONS.filter((_, i) => mask & (1 << i)))
 
 for (const ui of ['compose', 'xml']) {
-  test(`${ui}: no marker or .keep survives in any of the 32 add-on combinations`, (t) => {
+  test(`${ui}: no marker or blank-line run in any of the 32 add-on combinations`, (t) => {
     const root = mkdtempSync(join(tmpdir(), 'caa-'))
     t.after(() => rmSync(root, { recursive: true, force: true }))
 
@@ -136,9 +135,10 @@ for (const ui of ['compose', 'xml']) {
       for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
         if (!entry.isFile()) continue
         const path = join(entry.parentPath, entry.name)
-        assert.notEqual(entry.name, '.keep', path)
         if (/\.(kt|kts|xml|toml)$/.test(entry.name)) {
-          assert.doesNotMatch(readFileSync(path, 'utf8'), /^\s*(\/\/|#|<!--)\s*@/m, `${flags} ${path}`)
+          const text = readFileSync(path, 'utf8')
+          assert.doesNotMatch(text, /^\s*(\/\/|#|<!--)\s*@/m, `${flags} ${path}`)
+          assert.doesNotMatch(text, /\n[ \t]*\n[ \t]*\n/, `${flags} ${path}`)
         }
       }
     })

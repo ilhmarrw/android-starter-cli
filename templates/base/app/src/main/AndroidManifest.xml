@@ -3,8 +3,8 @@
 
     <!-- @retrofit,coil -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- @end -->
 
+    <!-- @end -->
     <application
         <!-- @hilt -->
         android:name=".App"
