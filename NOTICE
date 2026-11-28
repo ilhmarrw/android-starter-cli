@@ -1,0 +1,6 @@
+android-starter-cli
+
+Parts of the files under templates/ are copied or adapted from the "empty-activity" template of
+Google's Android CLI (Copyright The Android Open Source Project, Apache License 2.0). Modified.
+
+The Gradle wrapper (gradlew, gradlew.bat, gradle/wrapper/) is part of Gradle, Apache License 2.0.

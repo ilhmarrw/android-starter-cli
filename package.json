@@ -1,0 +1,16 @@
+{
+  "name": "android-starter-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "android-starter-cli": "bin/create.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
