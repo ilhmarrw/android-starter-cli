@@ -20,6 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+// @datastore
+import androidx.compose.ui.res.pluralStringResource
+// @end
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -88,7 +91,7 @@ private fun MainContent(
             // @end
             // @datastore
             Text(
-              text = stringResource(R.string.launch_count, launchCount),
+              text = pluralStringResource(R.plurals.launch_count, launchCount, launchCount),
               modifier = Modifier.padding(16.dp),
               style = MaterialTheme.typography.bodyLarge,
             )

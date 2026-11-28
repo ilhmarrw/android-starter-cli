@@ -4,6 +4,9 @@
     <string name="greeting">Hello %1$s!</string>
     <string name="error_loading">Could not load data</string>
     <!-- @datastore -->
-    <string name="launch_count">Opened %1$d times</string>
+    <plurals name="launch_count">
+        <item quantity="one">Opened %1$d time</item>
+        <item quantity="other">Opened %1$d times</item>
+    </plurals>
     <!-- @end -->
 </resources>

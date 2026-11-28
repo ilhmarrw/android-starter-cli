@@ -55,7 +55,7 @@ class MainFragment : Fragment(R.layout.fragment_main) {
         // @datastore
         launch {
           viewModel.launchCount.collect {
-            binding.launchCount.text = getString(R.string.launch_count, it)
+            binding.launchCount.text = resources.getQuantityString(R.plurals.launch_count, it, it)
           }
         }
         // @end
