@@ -4,6 +4,7 @@ import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { checkStudio, chooseAgp, detectStudios } from './studio.mjs'
 
 const USAGE = `Usage: android-starter-cli [Name] [options]
 
@@ -14,10 +15,11 @@ Run without a name to be asked for it.
   --package <id>       Package name (default: com.example.<name>)
   --min-sdk <level>    Minimum SDK, 24-37 (default: 24)
   --dir <path>         Output folder (default: ./<Name>)
+  --studio <version>   Your Android Studio version (default: detected)
   -h, --help           Show this help`
 
 const TEMPLATES = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates')
-const TEXT_FILES = new Set(['.kt', '.kts', '.xml'])
+const TEXT_FILES = new Set(['.kt', '.kts', '.xml', '.toml'])
 const PLACEHOLDER_PACKAGE = 'com.example.template'
 const PLACEHOLDER_NAME = 'TemplateApp'
 // Editors and Gradle drop these into the templates as soon as someone opens the folder.
@@ -41,6 +43,7 @@ function readArgs(argv) {
       package: { type: 'string' },
       'min-sdk': { type: 'string', default: '24' },
       dir: { type: 'string' },
+      studio: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   })
@@ -86,8 +89,10 @@ function parse(argv) {
   const minSdk = checkUiAndMinSdk(values)
   const packageName = values.package ?? defaultPackage(name)
   checkPackage(packageName)
+  const { studio } = values
+  if (studio !== undefined) checkStudio(studio)
 
-  return { name, packageName, minSdk, ui: values.xml ? 'xml' : 'compose', dir: resolve(values.dir ?? name) }
+  return { name, packageName, minSdk, studio, ui: values.xml ? 'xml' : 'compose', dir: resolve(values.dir ?? name) }
 }
 
 async function askUntilValid(ask, log, question, check, fallback = '') {
@@ -111,6 +116,7 @@ export async function completeArgs(argv, ask, log = console.log) {
   checkUiAndMinSdk(values)
   if (values.package !== undefined) checkPackage(values.package)
   if (values.dir !== undefined) checkFolder(resolve(values.dir))
+  if (values.studio !== undefined) checkStudio(values.studio)
 
   const name = await askUntilValid(ask, log, 'Project name: ', (answer) => {
     checkName(answer)
@@ -135,7 +141,7 @@ export async function completeArgs(argv, ask, log = console.log) {
   return [...added, ...argv]
 }
 
-function copyLayer(layer, { name, packageName, minSdk, dir }) {
+function copyLayer(layer, { name, packageName, minSdk, agp, dir }) {
   const root = join(TEMPLATES, layer)
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue
@@ -158,6 +164,7 @@ function copyLayer(layer, { name, packageName, minSdk, dir }) {
       .replaceAll(PLACEHOLDER_PACKAGE, packageName)
       .replaceAll(PLACEHOLDER_NAME, name)
       .replace('minSdk = 24', `minSdk = ${minSdk}`)
+      .replace(/^agp = "[^"]+"/m, (line) => (agp ? `agp = "${agp}"` : line))
     writeFileSync(target, text)
   }
 }
@@ -166,13 +173,15 @@ export function create(argv) {
   const options = parse(argv)
   if (!options) return console.log(USAGE)
   checkFolder(options.dir)
+  const { agp, notes } = chooseAgp(options.studio, options.studio ? [] : detectStudios())
 
   copyLayer('base', options)
-  copyLayer(options.ui, options)
+  copyLayer(options.ui, { ...options, agp })
   chmodSync(join(options.dir, 'gradlew'), 0o755)
 
   console.log(`Created ${options.name} (${options.ui}) in ${options.dir}`)
   console.log(`Package: ${options.packageName}`)
+  for (const note of notes) console.log(note)
 }
 
 async function run(argv) {
