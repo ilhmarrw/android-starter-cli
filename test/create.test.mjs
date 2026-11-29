@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { completeArgs, create, isLocalArtifact } from '../bin/create.mjs'
+import { ADDONS, completeArgs, copyLayer, create, isLocalArtifact, resolveAddons } from '../bin/create.mjs'
 import { chooseAgp, COMPATIBLE, detectStudios, NEWEST } from '../bin/studio.mjs'
 
 for (const ui of ['compose', 'xml']) {
@@ -32,6 +32,7 @@ test('rejects input that would produce a broken project', () => {
   assert.throws(() => create(['Demo', '--min-sdk', 'abc']), /min-sdk/)
   assert.throws(() => create(['Demo', '--min-sdk', '23']), /min-sdk/)
   assert.throws(() => create(['Demo', '--studio', '2026.2']), /Invalid --studio/)
+  assert.throws(() => create(['Demo', '--rooms']), /Unknown option/)
 })
 
 const templateAgp = (ui) =>
@@ -112,6 +113,79 @@ test('skips editor and build files left inside the templates', () => {
   }
 })
 
+test('resolves add-ons and the Hilt they imply', () => {
+  assert.deepEqual(resolveAddons({ room: true, retrofit: true }), {
+    addons: new Set(['hilt', 'room', 'retrofit']),
+    note: 'Added Hilt (needed by --room, --retrofit)',
+  })
+  assert.equal(resolveAddons({ hilt: true, room: true }).note, null)
+  assert.ok(!resolveAddons({ coil: true }).addons.has('hilt'))
+})
+
+const subsets = Array.from({ length: 2 ** ADDONS.length }, (_, mask) => ADDONS.filter((_, i) => mask & (1 << i)))
+
+for (const ui of ['compose', 'xml']) {
+  test(`${ui}: no marker or blank-line run in any of the 32 add-on combinations`, (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'caa-'))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+
+    subsets.forEach((flags, n) => {
+      const dir = join(root, String(n))
+      create(['DemoApp', `--${ui}`, '--studio', NEWEST.studio, '--dir', dir, ...flags.map((flag) => `--${flag}`)])
+      for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+        if (!entry.isFile()) continue
+        const path = join(entry.parentPath, entry.name)
+        if (/\.(kt|kts|xml|toml)$/.test(entry.name)) {
+          const text = readFileSync(path, 'utf8')
+          assert.doesNotMatch(text, /^\s*(\/\/|#|<!--)\s*@/m, `${flags} ${path}`)
+          assert.doesNotMatch(text, /\n[ \t]*\n[ \t]*\n/, `${flags} ${path}`)
+        }
+      }
+    })
+  })
+}
+
+for (const ui of ['compose', 'xml']) {
+  test(`${ui}: --hilt wires the App class into the manifest`, (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'caa-'))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+    const manifest = (dir) => readFileSync(join(dir, 'app/src/main/AndroidManifest.xml'), 'utf8')
+
+    create(['DemoApp', `--${ui}`, '--dir', join(root, 'on'), '--hilt'])
+    create(['DemoApp', `--${ui}`, '--dir', join(root, 'off')])
+
+    assert.match(manifest(join(root, 'on')), /android:name="\.App"/)
+    assert.match(readFileSync(join(root, 'on', 'app/src/main/kotlin/com/example/demoapp/App.kt'), 'utf8'), /@HiltAndroidApp/)
+    assert.doesNotMatch(manifest(join(root, 'off')), /android:name="\.App"/)
+    assert.ok(!existsSync(join(root, 'off', 'app/src/main/kotlin/com/example/demoapp/App.kt')))
+  })
+}
+
+test('does not write a file whose markers leave it empty', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'caa-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const layer = join(root, 'layer')
+  mkdirSync(layer)
+  writeFileSync(join(layer, 'Room.kt'), '// @room\nclass Db\n// @end\n')
+  writeFileSync(join(layer, 'Main.kt'), 'class Main\n')
+  const dir = join(root, 'out')
+
+  copyLayer(layer, { name: 'Demo', packageName: 'com.example.demo', minSdk: 24, dir, addons: new Set() })
+  assert.deepEqual(readdirSync(dir), ['Main.kt'])
+  copyLayer(layer, { name: 'Demo', packageName: 'com.example.demo', minSdk: 24, dir, addons: new Set(['room']) })
+  assert.deepEqual(readdirSync(dir).sort(), ['Main.kt', 'Room.kt'])
+})
+
+test('skips a layer folder that does not exist', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'caa-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const dir = join(root, 'out')
+
+  copyLayer(join(root, 'missing'), { name: 'Demo', packageName: 'com.example.demo', minSdk: 24, dir, addons: new Set() })
+
+  assert.ok(!existsSync(dir))
+})
+
 test('refuses to write into a folder that is not empty', () => {
   assert.throws(() => create(['Demo', '--dir', import.meta.dirname]), /not empty/)
 })
@@ -174,6 +248,19 @@ test('asks nothing when a name or --help is given', async () => {
   for (const argv of [['MyApp'], ['MyApp', '--xml'], ['--help']]) {
     assert.deepEqual((await answer(argv, [])).args, argv)
   }
+})
+
+test('keeps add-on flags when asking for the name', async () => {
+  const { args } = await answer(['--room'], ['MyApp', ''])
+
+  assert.ok(args.includes('--room'))
+})
+
+test('help lists every add-on flag', (t) => {
+  const lines = []
+  t.mock.method(console, 'log', (line) => lines.push(line))
+  create(['--help'])
+  for (const flag of ADDONS) assert.match(lines.join('\n'), new RegExp(`--${flag}\\b`), flag)
 })
 
 test('rejects bad options before asking anything', async () => {

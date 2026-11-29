@@ -3,4 +3,10 @@
     <string name="app_name">TemplateApp</string>
     <string name="greeting">Hello %1$s!</string>
     <string name="error_loading">Could not load data</string>
+    <!-- @datastore -->
+    <plurals name="launch_count">
+        <item quantity="one">Opened %1$d time</item>
+        <item quantity="other">Opened %1$d times</item>
+    </plurals>
+    <!-- @end -->
 </resources>

@@ -2,6 +2,10 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  // @hilt
+  alias(libs.plugins.ksp)
+  alias(libs.plugins.hilt)
+  // @end
 }
 
 android {
@@ -31,6 +35,9 @@ android {
   }
   buildFeatures {
     compose = true
+    // @retrofit
+    buildConfig = true
+    // @end
   }
 }
 
@@ -53,6 +60,36 @@ dependencies {
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+  implementation(libs.kotlinx.coroutines.android)
+  // @hilt
+
+  implementation(libs.hilt.android)
+  implementation(libs.hilt.lifecycle.viewmodel.compose)
+  ksp(libs.hilt.compiler)
+  // @end
+  // @room
+
+  implementation(libs.room.runtime)
+  ksp(libs.room.compiler)
+  // @end
+  // @datastore
+
+  implementation(libs.androidx.datastore.preferences)
+  // @end
+  // @coil
+
+  implementation(libs.coil.compose)
+  implementation(libs.coil.network.okhttp)
+  // @end
+  // @retrofit
+
+  implementation(libs.retrofit)
+  implementation(libs.retrofit.converter.kotlinx.serialization)
+  implementation(libs.okhttp)
+  implementation(libs.okhttp.logging.interceptor)
+  implementation(libs.kotlinx.serialization.json)
+  // @end
 
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
