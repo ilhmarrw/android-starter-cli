@@ -15,7 +15,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 // @datastore
@@ -27,7 +26,6 @@ import androidx.compose.ui.unit.dp
 // @hilt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 // @end
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 // @!hilt
 import androidx.lifecycle.viewmodel.compose.viewModel
 // @end
@@ -42,6 +40,7 @@ import com.example.template.domain.model.Item
 // @!hilt
 import com.example.template.domain.usecase.GetItemsUseCase
 // @end
+import com.example.template.presentation.base.ScreenHost
 import com.example.template.presentation.theme.AppTheme
 
 // @coil
@@ -57,8 +56,7 @@ fun MainScreen(
   viewModel: MainViewModel = viewModel { MainViewModel(GetItemsUseCase(ItemRepositoryImpl())) },
   // @end
 ) {
-  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  MainContent(uiState)
+  ScreenHost(viewModel) { MainContent(it) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,7 +75,8 @@ private fun MainContent(
       // @end
       // @datastore
       Text(
-        text = pluralStringResource(R.plurals.launch_count, uiState.launchCount, uiState.launchCount),
+        text =
+          pluralStringResource(R.plurals.launch_count, uiState.launchCount, uiState.launchCount),
         modifier = Modifier.padding(16.dp),
         style = MaterialTheme.typography.bodyLarge,
       )

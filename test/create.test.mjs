@@ -285,7 +285,11 @@ const LAYERED = {
     'domain/usecase/GetItemsUseCase.kt',
     'data/repository/ItemRepositoryImpl.kt',
   ],
-  compose: ['presentation/screen/main/MainScreen.kt', 'presentation/theme/Theme.kt'],
+  compose: [
+    'presentation/base/ScreenHost.kt',
+    'presentation/screen/main/MainScreen.kt',
+    'presentation/theme/Theme.kt',
+  ],
   xml: ['presentation/screen/main/MainFragment.kt'],
 }
 
