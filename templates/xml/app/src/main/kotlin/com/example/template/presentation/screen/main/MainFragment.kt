@@ -54,27 +54,20 @@ class MainFragment : Fragment(R.layout.fragment_main) {
 
     viewLifecycleOwner.lifecycleScope.launch {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-        launch { viewModel.uiState.collect { binding.render(it) } }
-        // @datastore
-        launch {
-          viewModel.launchCount.collect {
-            binding.launchCount.text = resources.getQuantityString(R.plurals.launch_count, it, it)
-          }
-        }
-        // @end
+        viewModel.uiState.collect { binding.render(it) }
       }
     }
   }
 
-  private fun FragmentMainBinding.render(state: MainScreenUiState) {
-    progress.isVisible = state == MainScreenUiState.Loading
-    message.isVisible = state != MainScreenUiState.Loading
+  private fun FragmentMainBinding.render(state: MainUiState) {
+    progress.isVisible = state.isLoading
+    message.isVisible = !state.isLoading
     message.text =
-      when (state) {
-        MainScreenUiState.Loading -> null
-        MainScreenUiState.Error -> getString(R.string.error_loading)
-        is MainScreenUiState.Success ->
-          state.data.joinToString("\n") { getString(R.string.greeting, it) }
-      }
+      if (state.hasError) getString(R.string.error_loading)
+      else state.items.joinToString("\n") { getString(R.string.greeting, it.title) }
+    // @datastore
+    launchCount.text =
+      resources.getQuantityString(R.plurals.launch_count, state.launchCount, state.launchCount)
+    // @end
   }
 }

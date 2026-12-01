@@ -278,6 +278,7 @@ test('rejects bad options before asking anything', async () => {
 
 const LAYERED = {
   base: [
+    'presentation/base/BaseViewModel.kt',
     'presentation/screen/main/MainViewModel.kt',
     'domain/model/Item.kt',
     'domain/repository/ItemRepository.kt',
