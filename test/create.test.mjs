@@ -275,3 +275,22 @@ test('rejects bad options before asking anything', async () => {
     await assert.rejects(answer(argv, []), undefined, argv.join(' '))
   }
 })
+
+const LAYERED = {
+  base: ['presentation/screen/main/MainViewModel.kt'],
+  compose: ['presentation/screen/main/MainScreen.kt', 'presentation/theme/Theme.kt'],
+  xml: ['presentation/screen/main/MainFragment.kt'],
+}
+
+for (const ui of ['compose', 'xml']) {
+  test(`${ui}: generates the layered packages`, (t) => {
+    const dir = mkdtempSync(join(tmpdir(), 'caa-'))
+    t.after(() => rmSync(dir, { recursive: true, force: true }))
+
+    create(['DemoApp', `--${ui}`, '--dir', dir])
+
+    const src = join(dir, 'app/src/main/kotlin/com/example/demoapp')
+    for (const path of [...LAYERED.base, ...LAYERED[ui]]) assert.ok(existsSync(join(src, path)), path)
+    assert.ok(!existsSync(join(src, 'ui')))
+  })
+}

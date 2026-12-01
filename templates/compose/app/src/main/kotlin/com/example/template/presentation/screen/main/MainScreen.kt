@@ -1,4 +1,4 @@
-package com.example.template.ui.main
+package com.example.template.presentation.screen.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,7 +38,7 @@ import com.example.template.R
 // @!hilt
 import com.example.template.data.DefaultDataRepository
 // @end
-import com.example.template.ui.theme.AppTheme
+import com.example.template.presentation.theme.AppTheme
 
 // @coil
 private const val IMAGE_URL = "https://picsum.photos/seed/android/600/300"
@@ -47,10 +47,10 @@ private const val IMAGE_URL = "https://picsum.photos/seed/android/600/300"
 @Composable
 fun MainScreen(
   // @hilt
-  viewModel: MainScreenViewModel = hiltViewModel(),
+  viewModel: MainViewModel = hiltViewModel(),
   // @end
   // @!hilt
-  viewModel: MainScreenViewModel = viewModel { MainScreenViewModel(DefaultDataRepository()) },
+  viewModel: MainViewModel = viewModel { MainViewModel(DefaultDataRepository()) },
   // @end
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()

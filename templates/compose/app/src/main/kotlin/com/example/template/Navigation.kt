@@ -7,7 +7,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.example.template.ui.main.MainScreen
+import com.example.template.presentation.screen.main.MainScreen
 import kotlinx.serialization.Serializable
 
 @Serializable data object Main : NavKey

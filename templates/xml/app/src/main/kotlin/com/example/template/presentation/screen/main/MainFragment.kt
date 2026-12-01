@@ -1,4 +1,4 @@
-package com.example.template.ui.main
+package com.example.template.presentation.screen.main
 
 import android.os.Bundle
 import android.view.View
@@ -34,11 +34,11 @@ private const val IMAGE_URL = "https://picsum.photos/seed/android/600/300"
 // @end
 class MainFragment : Fragment(R.layout.fragment_main) {
   // @hilt
-  private val viewModel: MainScreenViewModel by viewModels()
+  private val viewModel: MainViewModel by viewModels()
   // @end
   // @!hilt
-  private val viewModel: MainScreenViewModel by viewModels {
-    viewModelFactory { initializer { MainScreenViewModel(DefaultDataRepository()) } }
+  private val viewModel: MainViewModel by viewModels {
+    viewModelFactory { initializer { MainViewModel(DefaultDataRepository()) } }
   }
   // @end
 
