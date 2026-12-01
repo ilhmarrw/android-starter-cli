@@ -2,17 +2,14 @@ package com.example.template.data.local
 
 import androidx.room.Dao
 import androidx.room.Query
-import androidx.room.Upsert
+import com.example.template.data.local.base.BaseDao
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface ItemDao {
-  @Query("SELECT title FROM items ORDER BY id")
-  fun observeTitles(): Flow<List<String>>
-
-  @Upsert
-  suspend fun upsertAll(items: List<ItemEntity>)
+abstract class ItemDao : BaseDao<ItemEntity>() {
+  @Query("SELECT * FROM items ORDER BY id")
+  abstract fun observeAll(): Flow<List<ItemEntity>>
 
   @Query("SELECT COUNT(*) FROM items")
-  suspend fun count(): Int
+  abstract suspend fun count(): Int
 }

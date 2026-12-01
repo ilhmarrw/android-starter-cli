@@ -2,10 +2,11 @@ package com.example.template.presentation.screen.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.template.data.DataRepository
 // @datastore
 import com.example.template.data.SettingsStore
 // @end
+import com.example.template.domain.model.Item
+import com.example.template.domain.usecase.GetItemsUseCase
 // @hilt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -30,21 +31,21 @@ sealed interface MainScreenUiState {
 // @hilt
 @HiltViewModel
 // @!datastore
-class MainViewModel @Inject constructor(dataRepository: DataRepository) : ViewModel() {
+class MainViewModel @Inject constructor(getItems: GetItemsUseCase) : ViewModel() {
 // @end
 // @datastore
 class MainViewModel @Inject constructor(
-  dataRepository: DataRepository,
+  getItems: GetItemsUseCase,
   settingsStore: SettingsStore,
 ) : ViewModel() {
 // @end
 // @end
 // @!hilt
-class MainViewModel(dataRepository: DataRepository) : ViewModel() {
+class MainViewModel(getItems: GetItemsUseCase) : ViewModel() {
 // @end
   val uiState: StateFlow<MainScreenUiState> =
-    dataRepository.data
-      .map<List<String>, MainScreenUiState>(MainScreenUiState::Success)
+    getItems()
+      .map<List<Item>, MainScreenUiState> { items -> MainScreenUiState.Success(items.map { it.title }) }
       .catch { emit(MainScreenUiState.Error) }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainScreenUiState.Loading)
 // @datastore

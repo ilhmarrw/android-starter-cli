@@ -277,7 +277,13 @@ test('rejects bad options before asking anything', async () => {
 })
 
 const LAYERED = {
-  base: ['presentation/screen/main/MainViewModel.kt'],
+  base: [
+    'presentation/screen/main/MainViewModel.kt',
+    'domain/model/Item.kt',
+    'domain/repository/ItemRepository.kt',
+    'domain/usecase/GetItemsUseCase.kt',
+    'data/repository/ItemRepositoryImpl.kt',
+  ],
   compose: ['presentation/screen/main/MainScreen.kt', 'presentation/theme/Theme.kt'],
   xml: ['presentation/screen/main/MainFragment.kt'],
 }

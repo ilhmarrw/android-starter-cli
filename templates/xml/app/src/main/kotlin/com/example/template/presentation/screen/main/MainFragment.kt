@@ -17,9 +17,12 @@ import coil3.load
 // @end
 import com.example.template.R
 // @!hilt
-import com.example.template.data.DefaultDataRepository
+import com.example.template.data.repository.ItemRepositoryImpl
 // @end
 import com.example.template.databinding.FragmentMainBinding
+// @!hilt
+import com.example.template.domain.usecase.GetItemsUseCase
+// @end
 // @hilt
 import dagger.hilt.android.AndroidEntryPoint
 // @end
@@ -38,7 +41,7 @@ class MainFragment : Fragment(R.layout.fragment_main) {
   // @end
   // @!hilt
   private val viewModel: MainViewModel by viewModels {
-    viewModelFactory { initializer { MainViewModel(DefaultDataRepository()) } }
+    viewModelFactory { initializer { MainViewModel(GetItemsUseCase(ItemRepositoryImpl())) } }
   }
   // @end
 

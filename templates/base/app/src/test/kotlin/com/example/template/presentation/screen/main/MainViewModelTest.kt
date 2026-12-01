@@ -1,9 +1,11 @@
 package com.example.template.presentation.screen.main
 
-import com.example.template.data.DataRepository
 // @datastore
 import com.example.template.data.SettingsStore
 // @end
+import com.example.template.domain.model.Item
+import com.example.template.domain.repository.ItemRepository
+import com.example.template.domain.usecase.GetItemsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +32,7 @@ class MainViewModelTest {
 
   @Test
   fun uiState_showsRepositoryData() = runTest {
-    val viewModel = viewModel(flowOf(listOf("Sample")))
+    val viewModel = viewModel(flowOf(listOf(Item(1, "Sample"))))
 
     val state = viewModel.uiState.first { it != MainScreenUiState.Loading }
 
@@ -55,16 +57,16 @@ class MainViewModelTest {
   }
 // @end
 
-  private fun viewModel(data: Flow<List<String>>) =
+  private fun viewModel(items: Flow<List<Item>>) =
     MainViewModel(
-      FakeDataRepository(data),
+      GetItemsUseCase(FakeItemRepository(items)),
       // @datastore
       FakeSettingsStore(),
       // @end
     )
 }
 
-private class FakeDataRepository(override val data: Flow<List<String>>) : DataRepository
+private class FakeItemRepository(override val items: Flow<List<Item>>) : ItemRepository
 // @datastore
 
 private class FakeSettingsStore : SettingsStore {

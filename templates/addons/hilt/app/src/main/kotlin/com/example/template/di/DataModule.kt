@@ -1,7 +1,7 @@
 package com.example.template.di
 
-import com.example.template.data.DataRepository
-import com.example.template.data.DefaultDataRepository
+import com.example.template.data.repository.ItemRepositoryImpl
+import com.example.template.domain.repository.ItemRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -13,5 +13,5 @@ import javax.inject.Singleton
 abstract class DataModule {
   @Binds
   @Singleton
-  abstract fun bindDataRepository(repository: DefaultDataRepository): DataRepository
+  abstract fun bindItemRepository(repository: ItemRepositoryImpl): ItemRepository
 }
