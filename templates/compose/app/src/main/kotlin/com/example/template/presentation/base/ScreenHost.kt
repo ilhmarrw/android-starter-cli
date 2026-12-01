@@ -9,7 +9,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 
-/** Connects a [BaseViewModel] to its screen: renders its UI state and handles its events. */
 @Composable
 fun <S : Any, E : Any> ScreenHost(
   viewModel: BaseViewModel<S, E>,

@@ -306,6 +306,22 @@ for (const ui of ['compose', 'xml']) {
   })
 }
 
+for (const [flags, mapper, dao] of [
+  [['--room'], true, true],
+  [['--retrofit'], true, false],
+]) {
+  test(`${flags[0]}: generates the data layer files`, (t) => {
+    const dir = mkdtempSync(join(tmpdir(), 'caa-'))
+    t.after(() => rmSync(dir, { recursive: true, force: true }))
+
+    create(['DemoApp', '--compose', ...flags, '--dir', dir])
+
+    const src = join(dir, 'app/src/main/kotlin/com/example/demoapp')
+    assert.equal(existsSync(join(src, 'data/mapper/ItemMapper.kt')), mapper)
+    assert.equal(existsSync(join(src, 'data/local/base/BaseDao.kt')), dao)
+  })
+}
+
 test('datastore: settings go through the domain layer', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'caa-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
