@@ -1,11 +1,15 @@
 package com.example.template.presentation.screen.main
 
-// @datastore
-import com.example.template.data.SettingsStore
-// @end
 import com.example.template.domain.model.Item
 import com.example.template.domain.repository.ItemRepository
+// @datastore
+import com.example.template.domain.repository.SettingsRepository
+// @end
 import com.example.template.domain.usecase.GetItemsUseCase
+// @datastore
+import com.example.template.domain.usecase.GetLaunchCountUseCase
+import com.example.template.domain.usecase.IncrementLaunchCountUseCase
+// @end
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -61,26 +65,42 @@ class MainViewModelTest {
 // @datastore
 
   @Test
-  fun incrementsLaunchCountOnStart() = runTest {
-    val viewModel = viewModel(flowOf(emptyList()))
+  fun incrementsLaunchCountOnce() = runTest {
+    val settings = FakeSettingsRepository()
 
-    assertEquals(1, viewModel.uiState.first { it.launchCount > 0 }.launchCount)
+    viewModel(flowOf(emptyList()), settings).uiState.first { it.launchCount > 0 }
+
+    assertEquals(1, settings.launchCount.first())
+  }
+
+  @Test
+  fun showsLaunchCountWhenRepositoryFails() = runTest {
+    val state = viewModel(flow { error("boom") }).uiState.first { it.hasError && it.launchCount > 0 }
+
+    assertEquals(1, state.launchCount)
   }
 // @end
 
-  private fun viewModel(items: Flow<List<Item>>) =
+  // @!datastore
+  private fun viewModel(items: Flow<List<Item>>) = MainViewModel(GetItemsUseCase(FakeItemRepository(items)))
+  // @end
+  // @datastore
+  private fun viewModel(
+    items: Flow<List<Item>>,
+    settings: FakeSettingsRepository = FakeSettingsRepository(),
+  ) =
     MainViewModel(
       GetItemsUseCase(FakeItemRepository(items)),
-      // @datastore
-      FakeSettingsStore(),
-      // @end
+      GetLaunchCountUseCase(settings),
+      IncrementLaunchCountUseCase(settings),
     )
+  // @end
 }
 
 private class FakeItemRepository(override val items: Flow<List<Item>>) : ItemRepository
 // @datastore
 
-private class FakeSettingsStore : SettingsStore {
+private class FakeSettingsRepository : SettingsRepository {
   private val count = MutableStateFlow(0)
   override val launchCount: Flow<Int> = count
 
