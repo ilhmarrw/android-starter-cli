@@ -1,4 +1,4 @@
-package com.example.template.ui.theme
+package com.example.template.presentation.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

@@ -1,4 +1,4 @@
-package com.example.template.ui.main
+package com.example.template.presentation.screen.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,17 +30,17 @@ sealed interface MainScreenUiState {
 // @hilt
 @HiltViewModel
 // @!datastore
-class MainScreenViewModel @Inject constructor(dataRepository: DataRepository) : ViewModel() {
+class MainViewModel @Inject constructor(dataRepository: DataRepository) : ViewModel() {
 // @end
 // @datastore
-class MainScreenViewModel @Inject constructor(
+class MainViewModel @Inject constructor(
   dataRepository: DataRepository,
   settingsStore: SettingsStore,
 ) : ViewModel() {
 // @end
 // @end
 // @!hilt
-class MainScreenViewModel(dataRepository: DataRepository) : ViewModel() {
+class MainViewModel(dataRepository: DataRepository) : ViewModel() {
 // @end
   val uiState: StateFlow<MainScreenUiState> =
     dataRepository.data

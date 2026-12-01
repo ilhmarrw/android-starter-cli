@@ -1,4 +1,4 @@
-package com.example.template.ui.main
+package com.example.template.presentation.screen.main
 
 import com.example.template.data.DataRepository
 // @datastore
@@ -23,7 +23,7 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class MainScreenViewModelTest {
+class MainViewModelTest {
   @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
   @After fun tearDown() = Dispatchers.resetMain()
@@ -56,7 +56,7 @@ class MainScreenViewModelTest {
 // @end
 
   private fun viewModel(data: Flow<List<String>>) =
-    MainScreenViewModel(
+    MainViewModel(
       FakeDataRepository(data),
       // @datastore
       FakeSettingsStore(),
