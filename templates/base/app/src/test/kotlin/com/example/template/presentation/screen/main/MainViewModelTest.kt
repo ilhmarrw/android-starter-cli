@@ -34,18 +34,29 @@ class MainViewModelTest {
   fun uiState_showsRepositoryData() = runTest {
     val viewModel = viewModel(flowOf(listOf(Item(1, "Sample"))))
 
-    val state = viewModel.uiState.first { it != MainScreenUiState.Loading }
+    val state = viewModel.uiState.first { !it.isLoading }
 
-    assertEquals(MainScreenUiState.Success(listOf("Sample")), state)
+    assertEquals(listOf(Item(1, "Sample")), state.items)
+    assertEquals(false, state.hasError)
   }
 
   @Test
   fun uiState_showsErrorWhenRepositoryFails() = runTest {
     val viewModel = viewModel(flow { error("boom") })
 
-    val state = viewModel.uiState.first { it != MainScreenUiState.Loading }
+    val state = viewModel.uiState.first { !it.isLoading }
 
-    assertEquals(MainScreenUiState.Error, state)
+    assertEquals(true, state.hasError)
+  }
+
+  @Test
+  fun uiState_emptyListStopsLoading() = runTest {
+    val viewModel = viewModel(flowOf(emptyList()))
+
+    val state = viewModel.uiState.first { !it.isLoading }
+
+    assertEquals(emptyList<Item>(), state.items)
+    assertEquals(false, state.hasError)
   }
 // @datastore
 
@@ -53,7 +64,7 @@ class MainViewModelTest {
   fun incrementsLaunchCountOnStart() = runTest {
     val viewModel = viewModel(flowOf(emptyList()))
 
-    assertEquals(1, viewModel.launchCount.first { it > 0 })
+    assertEquals(1, viewModel.uiState.first { it.launchCount > 0 }.launchCount)
   }
 // @end
 

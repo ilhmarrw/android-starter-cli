@@ -37,6 +37,9 @@ import coil3.compose.AsyncImage
 import com.example.template.R
 // @!hilt
 import com.example.template.data.repository.ItemRepositoryImpl
+// @end
+import com.example.template.domain.model.Item
+// @!hilt
 import com.example.template.domain.usecase.GetItemsUseCase
 // @end
 import com.example.template.presentation.theme.AppTheme
@@ -55,24 +58,13 @@ fun MainScreen(
   // @end
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  // @datastore
-  val launchCount by viewModel.launchCount.collectAsStateWithLifecycle()
-  // @end
-  MainContent(
-    uiState,
-    // @datastore
-    launchCount,
-    // @end
-  )
+  MainContent(uiState)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainContent(
-  uiState: MainScreenUiState,
-  // @datastore
-  launchCount: Int,
-  // @end
+  uiState: MainUiState,
 ) {
   Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) { padding ->
     Column(Modifier.fillMaxSize().padding(padding)) {
@@ -85,20 +77,20 @@ private fun MainContent(
       // @end
       // @datastore
       Text(
-        text = pluralStringResource(R.plurals.launch_count, launchCount, launchCount),
+        text = pluralStringResource(R.plurals.launch_count, uiState.launchCount, uiState.launchCount),
         modifier = Modifier.padding(16.dp),
         style = MaterialTheme.typography.bodyLarge,
       )
       // @end
       Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-        when (uiState) {
-          MainScreenUiState.Loading -> CircularProgressIndicator()
-          MainScreenUiState.Error -> Text(stringResource(R.string.error_loading))
-          is MainScreenUiState.Success ->
+        when {
+          uiState.isLoading -> CircularProgressIndicator()
+          uiState.hasError -> Text(stringResource(R.string.error_loading))
+          else ->
             Column {
-              uiState.data.forEach {
+              uiState.items.forEach {
                 Text(
-                  text = stringResource(R.string.greeting, it),
+                  text = stringResource(R.string.greeting, it.title),
                   modifier = Modifier.padding(16.dp),
                   style = MaterialTheme.typography.bodyLarge,
                 )
@@ -115,10 +107,13 @@ private fun MainContent(
 private fun MainContentPreview() {
   AppTheme {
     MainContent(
-      MainScreenUiState.Success(listOf("Android")),
-      // @datastore
-      launchCount = 3,
-      // @end
+      MainUiState(
+        isLoading = false,
+        items = listOf(Item(1, "Android")),
+        // @datastore
+        launchCount = 3,
+        // @end
+      )
     )
   }
 }
