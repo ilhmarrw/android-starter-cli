@@ -36,7 +36,8 @@ import coil3.compose.AsyncImage
 // @end
 import com.example.template.R
 // @!hilt
-import com.example.template.data.DefaultDataRepository
+import com.example.template.data.repository.ItemRepositoryImpl
+import com.example.template.domain.usecase.GetItemsUseCase
 // @end
 import com.example.template.presentation.theme.AppTheme
 
@@ -50,7 +51,7 @@ fun MainScreen(
   viewModel: MainViewModel = hiltViewModel(),
   // @end
   // @!hilt
-  viewModel: MainViewModel = viewModel { MainViewModel(DefaultDataRepository()) },
+  viewModel: MainViewModel = viewModel { MainViewModel(GetItemsUseCase(ItemRepositoryImpl())) },
   // @end
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()

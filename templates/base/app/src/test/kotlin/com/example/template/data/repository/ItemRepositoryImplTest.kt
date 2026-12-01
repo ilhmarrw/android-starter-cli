@@ -1,5 +1,5 @@
 // @room,retrofit
-package com.example.template.data
+package com.example.template.data.repository
 
 // @room
 import com.example.template.data.local.ItemDao
@@ -8,6 +8,9 @@ import com.example.template.data.local.ItemEntity
 // @retrofit
 import com.example.template.data.remote.ItemApi
 import com.example.template.data.remote.ItemDto
+// @end
+import com.example.template.domain.model.Item
+// @retrofit
 import java.io.IOException
 // @end
 // @room
@@ -26,16 +29,16 @@ import org.junit.Assert.assertTrue
 // @end
 import org.junit.Test
 
-class DefaultDataRepositoryTest {
+class ItemRepositoryImplTest {
   // @room
   // @!retrofit
   @Test
   fun seedsSampleRowWhenEmpty() = runTest {
-    val repository = DefaultDataRepository(FakeItemDao())
+    val repository = ItemRepositoryImpl(FakeItemDao())
 
-    val titles = repository.data.first { it.isNotEmpty() }
+    val items = repository.items.first { it.isNotEmpty() }
 
-    assertEquals(listOf("Android"), titles)
+    assertEquals(listOf(Item(1, "Android")), items)
   }
   // @end
   // @end
@@ -44,48 +47,48 @@ class DefaultDataRepositoryTest {
   @Test
   fun refreshesFromApi() = runTest {
     val dao = FakeItemDao()
-    val repository = DefaultDataRepository(dao, FakeItemApi { listOf(ItemDto(1, "First"), ItemDto(2, "Second")) })
+    val repository = ItemRepositoryImpl(dao, FakeItemApi { listOf(ItemDto(1, "First"), ItemDto(2, "Second")) })
 
-    repository.data.first()
+    repository.items.first()
 
-    assertEquals(listOf("First", "Second"), dao.observeTitles().first())
+    assertEquals(listOf("First", "Second"), dao.observeAll().first().map { it.title })
   }
 
   @Test
   fun keepsCacheWhenOffline() = runTest {
     val dao = FakeItemDao()
     dao.upsertAll(listOf(ItemEntity(1, "Cached")))
-    val repository = DefaultDataRepository(dao, FakeItemApi { throw IOException("offline") })
+    val repository = ItemRepositoryImpl(dao, FakeItemApi { throw IOException("offline") })
 
-    val titles = repository.data.first { it.isNotEmpty() }
+    val items = repository.items.first { it.isNotEmpty() }
 
-    assertEquals(listOf("Cached"), titles)
+    assertEquals(listOf(Item(1, "Cached")), items)
   }
 
   @Test
   fun seedsSampleRowWhenOfflineAndEmpty() = runTest {
-    val repository = DefaultDataRepository(FakeItemDao(), FakeItemApi { throw IOException("offline") })
+    val repository = ItemRepositoryImpl(FakeItemDao(), FakeItemApi { throw IOException("offline") })
 
-    val titles = repository.data.first { it.isNotEmpty() }
+    val items = repository.items.first { it.isNotEmpty() }
 
-    assertEquals(listOf("Android"), titles)
+    assertEquals(listOf(Item(1, "Android")), items)
   }
   // @end
   // @end
   // @retrofit
   // @!room
   @Test
-  fun emitsApiTitles() = runTest {
-    val repository = DefaultDataRepository(FakeItemApi { listOf(ItemDto(1, "First"), ItemDto(2, "Second")) })
+  fun emitsApiItems() = runTest {
+    val repository = ItemRepositoryImpl(FakeItemApi { listOf(ItemDto(1, "First"), ItemDto(2, "Second")) })
 
-    assertEquals(listOf("First", "Second"), repository.data.first())
+    assertEquals(listOf(Item(1, "First"), Item(2, "Second")), repository.items.first())
   }
 
   @Test
   fun failsWhenApiFails() = runTest {
-    val repository = DefaultDataRepository(FakeItemApi { throw IOException("offline") })
+    val repository = ItemRepositoryImpl(FakeItemApi { throw IOException("offline") })
 
-    val failure = runCatching { repository.data.first() }.exceptionOrNull()
+    val failure = runCatching { repository.items.first() }.exceptionOrNull()
 
     assertTrue(failure is IOException)
   }
@@ -94,10 +97,10 @@ class DefaultDataRepositoryTest {
 }
 // @room
 
-private class FakeItemDao : ItemDao {
+private class FakeItemDao : ItemDao() {
   private val items = MutableStateFlow<List<ItemEntity>>(emptyList())
 
-  override fun observeTitles() = items.map { list -> list.sortedBy { it.id }.map { it.title } }
+  override fun observeAll() = items.map { list -> list.sortedBy { it.id } }
 
   override suspend fun upsertAll(items: List<ItemEntity>) {
     this.items.value = (this.items.value.associateBy { it.id } + items.associateBy { it.id }).values.toList()
