@@ -1,11 +1,12 @@
 package com.example.template.presentation.screen.main
 
 import androidx.lifecycle.viewModelScope
-// @datastore
-import com.example.template.data.SettingsStore
-// @end
 import com.example.template.domain.model.Item
 import com.example.template.domain.usecase.GetItemsUseCase
+// @datastore
+import com.example.template.domain.usecase.GetLaunchCountUseCase
+import com.example.template.domain.usecase.IncrementLaunchCountUseCase
+// @end
 import com.example.template.presentation.base.BaseViewModel
 // @hilt
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,7 +37,8 @@ class MainViewModel @Inject constructor(getItems: GetItemsUseCase) :
 // @datastore
 class MainViewModel @Inject constructor(
   getItems: GetItemsUseCase,
-  settingsStore: SettingsStore,
+  getLaunchCount: GetLaunchCountUseCase,
+  incrementLaunchCount: IncrementLaunchCountUseCase,
 ) : BaseViewModel<MainUiState, Nothing>(MainUiState()) {
 // @end
 // @end
@@ -50,10 +52,10 @@ class MainViewModel(getItems: GetItemsUseCase) :
       .catch { setState { copy(isLoading = false, hasError = true) } }
       .launchIn(viewModelScope)
     // @datastore
-    settingsStore.launchCount
+    getLaunchCount()
       .onEach { setState { copy(launchCount = it) } }
       .launchIn(viewModelScope)
-    viewModelScope.launch { settingsStore.incrementLaunchCount() }
+    viewModelScope.launch { incrementLaunchCount() }
     // @end
   }
 }

@@ -5,8 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
-import com.example.template.data.DataStoreSettingsStore
-import com.example.template.data.SettingsStore
+import com.example.template.data.repository.SettingsRepositoryImpl
+import com.example.template.domain.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -19,7 +19,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class DataStoreModule {
   @Binds
-  abstract fun bindSettingsStore(store: DataStoreSettingsStore): SettingsStore
+  abstract fun bindSettingsRepository(repository: SettingsRepositoryImpl): SettingsRepository
 
   companion object {
     @Provides

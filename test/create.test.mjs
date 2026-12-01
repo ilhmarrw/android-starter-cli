@@ -301,3 +301,19 @@ for (const ui of ['compose', 'xml']) {
     assert.ok(!existsSync(join(src, 'ui')))
   })
 }
+
+test('datastore: settings go through the domain layer', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'caa-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+
+  create(['DemoApp', '--compose', '--datastore', '--dir', dir])
+
+  const src = join(dir, 'app/src/main/kotlin/com/example/demoapp')
+  for (const path of [
+    'domain/repository/SettingsRepository.kt',
+    'data/repository/SettingsRepositoryImpl.kt',
+    'domain/usecase/GetLaunchCountUseCase.kt',
+    'domain/usecase/IncrementLaunchCountUseCase.kt',
+  ]) assert.ok(existsSync(join(src, path)), path)
+  assert.ok(!existsSync(join(src, 'data/SettingsStore.kt')))
+})
