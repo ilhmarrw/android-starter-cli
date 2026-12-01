@@ -75,14 +75,16 @@ class MainViewModelTest {
 
   @Test
   fun showsLaunchCountWhenRepositoryFails() = runTest {
-    val state = viewModel(flow { error("boom") }).uiState.first { it.hasError && it.launchCount > 0 }
+    val state =
+      viewModel(flow { error("boom") }).uiState.first { it.hasError && it.launchCount > 0 }
 
     assertEquals(1, state.launchCount)
   }
 // @end
 
   // @!datastore
-  private fun viewModel(items: Flow<List<Item>>) = MainViewModel(GetItemsUseCase(FakeItemRepository(items)))
+  private fun viewModel(items: Flow<List<Item>>) =
+    MainViewModel(GetItemsUseCase(FakeItemRepository(items)))
   // @end
   // @datastore
   private fun viewModel(

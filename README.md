@@ -152,6 +152,8 @@ Add-ons:
 
 Both have a ViewModel with immutable state, a repository, unit tests and a minified release build.
 
+Every project is split into data / domain / presentation layers, with a `BaseViewModel` plus `ScreenHost` (Compose) or `BaseFragment` (XML).
+
 Versions are updated by hand for now.
 
 ## Development

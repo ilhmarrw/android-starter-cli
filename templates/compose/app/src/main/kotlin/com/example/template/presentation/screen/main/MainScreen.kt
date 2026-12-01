@@ -61,9 +61,7 @@ fun MainScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainContent(
-  uiState: MainUiState,
-) {
+private fun MainContent(uiState: MainUiState) {
   Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) { padding ->
     Column(Modifier.fillMaxSize().padding(padding)) {
       // @coil
@@ -112,7 +110,7 @@ private fun MainContentPreview() {
         // @datastore
         launchCount = 3,
         // @end
-      )
+      ),
     )
   }
 }

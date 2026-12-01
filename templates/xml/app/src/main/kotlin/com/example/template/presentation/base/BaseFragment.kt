@@ -16,7 +16,7 @@ abstract class BaseFragment<VB : ViewBinding>(
 ) : Fragment() {
   private var _binding: VB? = null
   protected val binding: VB
-    get() = checkNotNull(_binding) { "binding is only valid between onCreateView and onDestroyView" }
+    get() = checkNotNull(_binding) { "binding used outside the view lifecycle" }
 
   override fun onCreateView(
     inflater: LayoutInflater,
