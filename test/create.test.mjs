@@ -290,7 +290,7 @@ const LAYERED = {
     'presentation/screen/main/MainScreen.kt',
     'presentation/theme/Theme.kt',
   ],
-  xml: ['presentation/screen/main/MainFragment.kt'],
+  xml: ['presentation/base/BaseFragment.kt', 'presentation/screen/main/MainFragment.kt'],
 }
 
 for (const ui of ['compose', 'xml']) {
